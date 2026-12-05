@@ -2,6 +2,7 @@
 # which should never leave this machine.
 android/build/
 android/assets/
+website-dist/
 
 # apksigner writes this sidecar next to each signed APK.
 *.apk.idsig

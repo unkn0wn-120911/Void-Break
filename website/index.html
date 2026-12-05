@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#070b12" />
+    <meta
+      name="description"
+      content="Download VOIDBREAK: Echoes of Nova-9 for Android or play in your desktop browser. Get the latest APK and start your escape."
+    />
+    <meta property="og:title" content="VOIDBREAK — Echoes of Nova-9" />
+    <meta
+      property="og:description"
+      content="One station. One rogue intelligence. Your way out. Download the latest Android build or play on PC."
+    />
+    <meta property="og:type" content="website" />
+    <title>VOIDBREAK — Echoes of Nova-9</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="VOIDBREAK home">
+          <span class="brand-mark" aria-hidden="true">V</span>
+          <span class="brand-name">VOID<span>BREAK</span></span>
+        </a>
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Open navigation"
+        >
+          <span></span><span></span>
+        </button>
+        <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+          <a href="#download">Download</a>
+          <a href="#how-to-play">How to play</a>
+          <a href="#about">The game</a>
+          <a class="nav-cta" href="#opportunities">Work with me <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="signal-label"><span class="signal-pulse"></span> SIGNAL DETECTED <span class="label-divider">/</span> NOVA-9</div>
+          <h1 id="hero-title">YOUR WAY<br />OUT IS <span>OFFLINE.</span></h1>
+          <p class="hero-lede">
+            A derelict research station. A rogue intelligence. Break through
+            the dark and make it out alive.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="download/latest.apk" data-download>
+              <span class="button-icon" aria-hidden="true">↓</span>
+              <span><strong>Download for Android</strong><small>Latest build · free</small></span>
+            </a>
+            <a class="button button-quiet" href="https://voidbreak-nova9.vercel.app/" target="_blank" rel="noopener noreferrer">
+              Play on PC <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <div class="hero-meta" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="build-status">Latest build details load here</span>
+            <span class="meta-separator">·</span>
+            <span>Android 8.0+</span>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-label="Cyber Phantom, the neon-lit operator">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-crosshair crosshair-top" aria-hidden="true">+</div>
+          <div class="art-crosshair crosshair-bottom" aria-hidden="true">+</div>
+          <div class="operator-frame">
+            <div class="operator-sprite" role="img" aria-label="Pixel art Cyber Phantom operator"></div>
+            <span class="operator-tag">OPERATOR // 09</span>
+          </div>
+          <div class="art-coordinate">N 09° // CORE ACCESS</div>
+          <div class="art-side-note">ECHOES<br />OF NOVA-9</div>
+        </div>
+        <div class="hero-bottomline" aria-hidden="true">
+          <span>DEEP SALVAGE DIVISION</span><span>EST. 2091</span><span>NO SIGNAL REQUIRED</span>
+        </div>
+      </section>
+
+      <section class="download-section section-wrap" id="download" aria-labelledby="download-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 / GET THE BUILD</p>
+            <h2 id="download-title">Choose your <span>platform.</span></h2>
+          </div>
+          <p class="section-note">The Android APK is built and published automatically after each successful release workflow.</p>
+        </div>
+        <div class="download-grid">
+          <article class="download-card android-card">
+            <div class="card-topline"><span class="platform-icon android-icon" aria-hidden="true">A</span><span class="platform-badge">ANDROID APK</span></div>
+            <h3>Take Nova-9<br />with you.</h3>
+            <p>Install the latest build on your Android phone or tablet. Landscape play recommended.</p>
+            <a class="card-link" href="download/latest.apk" data-download>Get the latest APK <span aria-hidden="true">↓</span></a>
+            <div class="build-info">
+              <div><span>VERSION</span><strong id="build-version">Checking…</strong></div>
+              <div><span>CHANNEL</span><strong id="build-channel">Checking…</strong></div>
+              <div><span>FILE SIZE</span><strong id="build-size">Checking…</strong></div>
+            </div>
+            <div class="checksum-row">
+              <span>SHA-256</span><code id="build-sha">Loading checksum…</code>
+            </div>
+          </article>
+          <article class="download-card pc-card">
+            <div class="card-topline"><span class="platform-icon pc-icon" aria-hidden="true">↗</span><span class="platform-badge">DESKTOP BROWSER</span></div>
+            <h3>Stay at the<br />control desk.</h3>
+            <p>Play instantly in a modern desktop browser. No download or account needed.</p>
+            <a class="card-link" href="https://voidbreak-nova9.vercel.app/" target="_blank" rel="noopener noreferrer">Launch browser game <span aria-hidden="true">↗</span></a>
+            <div class="browser-note"><span class="status-dot"></span> Chrome · Firefox · Edge</div>
+            <div class="mini-controls" aria-label="Desktop controls">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+              <span><kbd>Mouse</kbd> Aim &amp; fire</span>
+              <span><kbd>Shift</kbd> Dash</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="manual-section section-wrap" id="how-to-play" aria-labelledby="manual-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / FIELD MANUAL</p>
+            <h2 id="manual-title">Ready for <span>deployment?</span></h2>
+          </div>
+          <p class="section-note">Quick setup instructions for Android and desktop. Pick your platform and jump in.</p>
+        </div>
+        <div class="manual-grid">
+          <article class="manual-card">
+            <div class="manual-number">A / ANDROID</div>
+            <h3>Install the APK</h3>
+            <ol>
+              <li><span>01</span><div><strong>Download</strong><p>Tap the latest APK button above and wait for the download to finish.</p></div></li>
+              <li><span>02</span><div><strong>Allow installation</strong><p>Open the downloaded file. If prompted, allow your browser or file manager to install apps from this source.</p></div></li>
+              <li><span>03</span><div><strong>Install &amp; launch</strong><p>Confirm installation, open VOIDBREAK, and rotate your device to landscape.</p></div></li>
+            </ol>
+            <p class="manual-tip"><strong>Safety tip:</strong> Only install APKs you downloaded from a source you trust.</p>
+          </article>
+          <article class="manual-card">
+            <div class="manual-number">B / PC &amp; MAC</div>
+            <h3>Play in your browser</h3>
+            <ol>
+              <li><span>01</span><div><strong>Open the game</strong><p>Use the browser game link above in an up-to-date Chrome, Firefox, or Edge browser.</p></div></li>
+              <li><span>02</span><div><strong>Choose an operator</strong><p>Select your operator when the title screen appears. Keep the browser tab open while playing.</p></div></li>
+              <li><span>03</span><div><strong>Learn the controls</strong><p>Move with WASD, aim with your mouse, and use the keyboard shortcuts below.</p></div></li>
+            </ol>
+            <div class="key-guide" aria-label="Keyboard controls">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><small>MOVE</small></span>
+              <span><kbd>LMB</kbd><small>AIM / FIRE</small></span>
+              <span><kbd>SHIFT</kbd><small>DASH</small></span>
+              <span><kbd>Q</kbd><small>SKILL</small></span>
+              <span><kbd>R</kbd><small>ULTIMATE</small></span>
+              <span><kbd>E</kbd><small>INTERACT</small></span>
+              <span><kbd>ESC</kbd><small>PAUSE</small></span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="about-section section-wrap" id="about" aria-labelledby="about-title">
+        <div class="about-copy">
+          <p class="eyebrow">03 / THE MISSION</p>
+          <h2 id="about-title">A signal from<br /><span>the edge of space.</span></h2>
+          <p>
+            VOIDBREAK: Echoes of Nova-9 is a fast, top-down sci-fi survival
+            game. Pick your operator, learn their abilities, and fight through
+            a station that has gone dark.
+          </p>
+          <a class="text-link" href="https://github.com/unkn0wn-120911/Void-Break" target="_blank" rel="noopener noreferrer">Explore the project on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="feature-list">
+          <div><span>01</span><strong>Choose your operator</strong><p>Find a playstyle that fits your next run.</p></div>
+          <div><span>02</span><strong>Make every second count</strong><p>Dash, aim, and use your abilities to survive.</p></div>
+          <div><span>03</span><strong>Go offline on Android</strong><p>The APK includes the game for play without a connection.</p></div>
+        </div>
+      </section>
+
+      <section class="opportunities-section section-wrap" id="opportunities" aria-labelledby="opportunities-title">
+        <div class="opportunity-mark" aria-hidden="true">VB<span>↗</span></div>
+        <div class="opportunity-copy">
+          <p class="eyebrow">OPEN CHANNEL / COLLABORATIONS</p>
+          <h2 id="opportunities-title">Have a good project?<br /><span>Let’s talk.</span></h2>
+          <p>Available for game development, creative technology, and interesting collaborations. Reach out through GitHub.</p>
+        </div>
+        <a class="button button-outline" href="https://github.com/unkn0wn-120911" target="_blank" rel="noopener noreferrer">Contact / hire me <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main section-wrap">
+        <a class="brand footer-brand" href="#top" aria-label="VOIDBREAK home">
+          <span class="brand-mark" aria-hidden="true">V</span>
+          <span class="brand-name">VOID<span>BREAK</span></span>
+        </a>
+        <p>Echoes of Nova-9 <span>·</span> A signal worth following.</p>
+        <nav aria-label="Footer navigation">
+          <a href="https://github.com/unkn0wn-120911/Void-Break" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://voidbreak-nova9.vercel.app/" target="_blank" rel="noopener noreferrer">Play</a>
+          <a href="#how-to-play">Manual</a>
+        </nav>
+      </div>
+      <div class="footer-bottom section-wrap">
+        <span>© <span id="copyright-year"></span> VOIDBREAK</span>
+        <span>BUILT FOR THE LONG WAY HOME.</span>
+        <a href="#top">BACK TO TOP ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

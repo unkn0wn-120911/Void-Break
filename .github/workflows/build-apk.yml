@@ -8,17 +8,25 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 jobs:
   build:
     name: Build WebView APKs
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -96,3 +104,25 @@ jobs:
           path: VOID-BREAK-Cyber-Phantom-*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Assemble download website
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          if [[ -f VOID-BREAK-Cyber-Phantom-release.apk ]]; then
+            APK_FILE=VOID-BREAK-Cyber-Phantom-release.apk APK_CHANNEL=Release node tools/build-website.js
+          else
+            APK_FILE=VOID-BREAK-Cyber-Phantom-debug.apk APK_CHANNEL=Debug node tools/build-website.js
+          fi
+          node tools/check-website.js
+
+      - name: Upload website to GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: website-dist
+
+      - name: Deploy website to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages

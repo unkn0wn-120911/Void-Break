@@ -115,14 +115,25 @@ password file, set `ANDROID_DEBUG_KEYSTORE_PASSWORD` when building.
 [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) runs on
 pushes to `main` and can also be started from **Actions → Build Android APK →
 Run workflow**. It installs JDK 17 and Android SDK build tools, validates
-JavaScript, regenerates the PNG assets, builds the offline debug APK, and
-uploads APKs as a 30-day workflow artifact.
+JavaScript, regenerates the PNG assets, builds the APK, uploads APKs as a
+30-day workflow artifact, and publishes the latest build to the GitHub Pages
+download site.
 
 To also build the live variant, define the repository Actions variable
 `VOIDBREAK_SITE_URL` with the deployed site URL. The workflow will then build
 both live and offline variants. Download an APK from the completed workflow
 run's **Artifacts** section; the offline debug file is named
 `VOID-BREAK-Cyber-Phantom-debug.apk`.
+
+The download site is published at
+<https://unkn0wn-120911.github.io/Void-Break/>. Each successful workflow
+deployment updates its direct `download/latest.apk` link and build metadata.
+The Android guide, desktop keyboard controls, game link, and project contact
+links are included on the site.
+
+To enable Pages the first time, open **Settings → Pages**, choose **GitHub
+Actions** as the build and deployment source, and save. Subsequent successful
+APK workflow runs deploy the site automatically.
 
 ### Optional production signing
 
@@ -149,5 +160,7 @@ credentials.
 - `node tools/generate-sprites.js` regenerates the transparent sprite PNGs.
 - `node tools/check-assets.js` checks PNG dimensions/transparency, frame data,
   registered operators/skins, and selector wiring.
+- `node tools/build-website.js` assembles a local `website-dist/` preview using
+  the current debug APK (if available).
 - `node --check js/main.js` (or `for file in js/*.js; do node --check "$file"; done`)
   checks JavaScript syntax.
