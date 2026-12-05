@@ -71,6 +71,7 @@
       this.firstBloodSaid = false;
       this.banner = null;
       this.charId = this.savedChar();
+      this.weaponSkinId = this.savedWeaponSkin();
       this.logsRead = 0;
       this.bossDefeated = false;
       this.escapeActive = false;
@@ -376,6 +377,7 @@
       const world = new VB.World();
       this.world = world;
       this.player = new VB.Player(world.spawn.x, world.spawn.y, this.charId);
+      this.player.weaponSkinId = this.weaponSkinId;
       this.enemies = [];
       this.playerBullets = [];
       this.enemyBullets = [];
@@ -453,6 +455,14 @@
       return "rook";
     }
 
+    savedWeaponSkin() {
+      try {
+        const id = localStorage.getItem("vb-weapon-skin") || "";
+        if (!id || (VB.ASSETS && VB.ASSETS.weapon(id))) return id;
+      } catch (e) {}
+      return "";
+    }
+
     goSelect() {
       this.audio.init();
       this.audio.ui();
@@ -460,7 +470,9 @@
       this.showOnly("select");
       this.canvas.style.cursor = "default";
       this.buildCharGrid();
+      this.buildWeaponGrid();
       this.selectChar(this.charId, true);
+      this.selectWeaponSkin(this.weaponSkinId, true);
     }
 
     buildCharGrid() {
@@ -473,6 +485,14 @@
         card.id = "char-" + id;
         card.className = "char-card";
         card.style.setProperty("--accent", c.accent);
+        if (c.id === "cyberPhantom") {
+          const preview = document.createElement("span");
+          preview.className = "card-sprite";
+          preview.setAttribute("aria-hidden", "true");
+          preview.style.backgroundImage = 'url("assets/sprites/cyber-phantom.png")';
+          preview.style.backgroundSize = "384px 384px";
+          card.appendChild(preview);
+        }
         [
           ["card-name", c.name],
           ["card-role", c.role],
@@ -486,6 +506,61 @@
         card.addEventListener("click", () => this.selectChar(id));
         grid.appendChild(card);
       });
+    }
+
+    buildWeaponGrid() {
+      const grid = document.getElementById("weapon-grid");
+      if (!grid || grid.childNodes.length || !VB.ASSETS) return;
+      const choices = [
+        { id: "", name: "Standard", rarity: "Original finish", color: "#7691a2", image: "" },
+        ...Object.entries(VB.ASSETS.weaponSkins).map(([id, skin]) => ({ id, ...skin })),
+      ];
+      choices.forEach((skin) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "weapon-card";
+        card.dataset.skin = skin.id;
+        card.style.setProperty("--rarity", skin.color);
+        card.setAttribute("aria-label", skin.name + ", " + skin.rarity);
+        const preview = document.createElement("span");
+        if (skin.image) {
+          const image = document.createElement("img");
+          image.src = skin.image;
+          image.alt = "";
+          image.onerror = () => {
+            image.hidden = true;
+            console.error("VOIDBREAK weapon preview failed to load: " + skin.image);
+          };
+          preview.appendChild(image);
+        } else {
+          preview.className = "weapon-swatch";
+          preview.setAttribute("aria-hidden", "true");
+        }
+        const labels = document.createElement("span");
+        const name = document.createElement("strong");
+        name.textContent = skin.name;
+        const rarity = document.createElement("em");
+        rarity.textContent = skin.rarity;
+        labels.appendChild(name);
+        labels.appendChild(rarity);
+        card.appendChild(preview);
+        card.appendChild(labels);
+        card.addEventListener("click", () => this.selectWeaponSkin(skin.id));
+        grid.appendChild(card);
+      });
+    }
+
+    selectWeaponSkin(id, silent) {
+      const skinId = id && VB.ASSETS && VB.ASSETS.weapon(id) ? id : "";
+      this.weaponSkinId = skinId;
+      try {
+        localStorage.setItem("vb-weapon-skin", skinId);
+      } catch (e) {}
+      document.querySelectorAll(".weapon-card").forEach((el) => {
+        el.classList.toggle("sel", el.dataset.skin === skinId);
+      });
+      if (VB.CHARACTERS[this.charId]) this.renderCharDetail(VB.CHARACTERS[this.charId]);
+      if (!silent) this.audio.ui();
     }
 
     selectChar(id, silent) {
@@ -540,10 +615,12 @@
       const kit = document.getElementById("char-kit");
       if (kit) {
         while (kit.firstChild) kit.removeChild(kit.firstChild);
+        const skin = VB.ASSETS && VB.ASSETS.weapon(this.weaponSkinId);
         [
           ["SKILL", c.skill.name, c.skill.key],
           ["ULTIMATE", c.ult.name, c.ult.key],
           ["SQUAD LINK", c.fusion, "CHAIN"],
+          ["WEAPON SKIN", skin ? skin.name : "STANDARD", skin ? skin.rarity : "ORIGINAL"],
         ].forEach((row) => {
           const line = document.createElement("div");
           const label = document.createElement("span");
@@ -599,6 +676,8 @@
       this.particles.ring(this.player.x, this.player.y, "#ff4d63", 120, 0.9);
       this.shake(20);
       this.player.dead = true;
+      this.player.animationState = "death";
+      this.player.animationTime = 0;
 
       document.getElementById("dead-reason").textContent = reason;
       document.getElementById("dead-time").textContent = VB.formatTime(this.runTime);
@@ -1403,6 +1482,7 @@
         this.update(dt);
       } else if (this.state === "dead" || this.state === "victory") {
         this.particles.update(dt);
+        if (this.player && this.player.dead) this.player.updateAnimation(dt);
         this.updateTexts(dt);
         this.camera.shake = Math.max(0, this.camera.shake - dt * 65);
         this.damageFlash = Math.max(0, this.damageFlash - dt * 2);
@@ -1749,7 +1829,12 @@
       for (const pk of this.pickups) pk.draw(g, this);
       for (const e of this.enemies) e.draw(g, this);
       if (this.boss) this.boss.draw(g, this);
-      if (!this.player.dead) this.player.draw(g, this);
+      if (
+        !this.player.dead ||
+        (this.player.charId === "cyberPhantom" && this.player.animationTime < 0.9)
+      ) {
+        this.player.draw(g, this);
+      }
       for (const b of this.playerBullets) b.draw(g);
       for (const b of this.enemyBullets) b.draw(g);
       this.drawBeams(g);

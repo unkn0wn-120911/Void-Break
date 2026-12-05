@@ -5,23 +5,43 @@
 #   ./build-apk.sh live   --url https://x     loads the site, falls back to bundled assets
 #   ./build-apk.sh both   --url https://x     both of the above
 #
-# Optional: VERSION_CODE=3 ./build-apk.sh ...   (bump so an installed app can be upgraded)
+# Optional: VERSION_CODE=4 ./build-apk.sh ...   (bump so an installed app can be upgraded)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 A="$ROOT/android"
 
-SDK="${ANDROID_HOME:-$HOME/AppData/Local/Android/Sdk}"
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+if [ -z "$SDK" ]; then
+  for candidate in "$HOME/Android/Sdk" "/usr/lib/android-sdk" "$HOME/AppData/Local/Android/Sdk"; do
+    if [ -d "$candidate" ]; then
+      SDK="$candidate"
+      break
+    fi
+  done
+fi
+SDK="${SDK:-$HOME/Android/Sdk}"
 BT_VERSION="${BT_VERSION:-35.0.0}"
 PLATFORM_VERSION="${PLATFORM_VERSION:-android-35}"
 BT="$SDK/build-tools/$BT_VERSION"
 PLATFORM="$SDK/platforms/$PLATFORM_VERSION/android.jar"
 MIN_API=26
 TARGET_API="${PLATFORM_VERSION#android-}"
-VERSION_CODE="${VERSION_CODE:-2}"
+VERSION_CODE="${VERSION_CODE:-3}"
 
 exe() { local n="$1"; shift; [ -x "$BT/$n.exe" ] && "$BT/$n.exe" "$@" || "$BT/$n" "$@"; }
-bat() { local n="$1"; shift; cmd //c "$(cygpath -w "$BT/$n.bat")" "$@"; }
+bat() {
+  local n="$1"
+  shift
+  if [ -x "$BT/$n" ]; then
+    "$BT/$n" "$@"
+  elif command -v cmd >/dev/null 2>&1; then
+    cmd //c "$(cygpath -w "$BT/$n.bat")" "$@"
+  else
+    echo "required Android tool not found: $BT/$n" >&2
+    return 1
+  fi
+}
 
 VARIANT="${1:-both}"
 SITE=""
@@ -40,13 +60,36 @@ VB_VERSION="$(sed -n 's/.*VB.VERSION = "\([^"]*\)".*/\1/p' "$ROOT/js/utils.js")"
 [ -d "$BT" ] || { echo "build-tools $BT_VERSION not found in $SDK"; exit 1; }
 [ -f "$PLATFORM" ] || { echo "platform $PLATFORM_VERSION not found in $SDK"; exit 1; }
 
-KS="$A/build/voidbreak-debug.keystore"
-if [ ! -f "$KS" ]; then
+KS="${ANDROID_KEYSTORE_FILE:-$A/build/voidbreak-debug.keystore}"
+if [ -n "${ANDROID_KEYSTORE_FILE:-}" ]; then
+  [ -f "$KS" ] || { echo "signing keystore not found: $KS" >&2; exit 1; }
+  STORE_PASS="${ANDROID_KEYSTORE_PASSWORD:?ANDROID_KEYSTORE_PASSWORD is required with ANDROID_KEYSTORE_FILE}"
+  KEY_PASS="${ANDROID_KEY_PASSWORD:?ANDROID_KEY_PASSWORD is required with ANDROID_KEYSTORE_FILE}"
+  KEY_ALIAS="${ANDROID_KEY_ALIAS:?ANDROID_KEY_ALIAS is required with ANDROID_KEYSTORE_FILE}"
+else
+  PASSWORD_FILE="$A/build/voidbreak-debug.password"
   mkdir -p "$A/build"
-  keytool -genkeypair -v -keystore "$KS" -alias voidbreak \
-    -storepass voidbreak -keypass voidbreak \
-    -dname "CN=VOIDBREAK Debug, OU=Games, O=VOIDBREAK, L=Orbit, S=NA, C=US" \
-    -validity 10000 -keyalg RSA -keysize 2048 >/dev/null 2>&1
+  if [ ! -f "$KS" ]; then
+    STORE_PASS="${ANDROID_DEBUG_KEYSTORE_PASSWORD:-}"
+    if [ -z "$STORE_PASS" ]; then
+      STORE_PASS="$(openssl rand -hex 24)"
+    fi
+    printf '%s' "$STORE_PASS" > "$PASSWORD_FILE"
+    chmod 600 "$PASSWORD_FILE"
+    keytool -genkeypair -v -keystore "$KS" -alias voidbreak \
+      -storepass "$STORE_PASS" -keypass "$STORE_PASS" \
+      -dname "CN=VOIDBREAK Debug, OU=Games, O=VOIDBREAK, L=Orbit, S=NA, C=US" \
+      -validity 10000 -keyalg RSA -keysize 2048 >/dev/null 2>&1
+  elif [ -n "${ANDROID_DEBUG_KEYSTORE_PASSWORD:-}" ]; then
+    STORE_PASS="$ANDROID_DEBUG_KEYSTORE_PASSWORD"
+  elif [ -f "$PASSWORD_FILE" ]; then
+    STORE_PASS="$(cat "$PASSWORD_FILE")"
+  else
+    echo "existing debug keystore needs ANDROID_DEBUG_KEYSTORE_PASSWORD" >&2
+    exit 1
+  fi
+  KEY_PASS="$STORE_PASS"
+  KEY_ALIAS=voidbreak
 fi
 
 build_one() {
@@ -65,6 +108,7 @@ build_one() {
   mkdir -p "$WORK/gen/com/voidbreak/nova9" "$A/assets/www"
   cp "$ROOT/index.html" "$A/assets/www/"
   cp -r "$ROOT/css" "$ROOT/js" "$A/assets/www/"
+  cp -r "$ROOT/assets" "$A/assets/www/"
 
   # The engine reads window.VB_BUILD to know it is inside an app package.
   printf 'window.VB_BUILD = { mode: "%s", site: "%s" };\n' "$MODE" "$SITE" \
@@ -110,7 +154,8 @@ EOF
   jar --update --file "$WORK/app.apk" -C "$WORK" classes.dex
   jar --update --file "$WORK/app.apk" -C "$A" assets
   exe zipalign -f 4 "$WORK/app.apk" "$WORK/app.aligned.apk"
-  bat apksigner sign --ks "$KS" --ks-pass pass:voidbreak --key-pass pass:voidbreak \
+  bat apksigner sign --ks "$KS" --ks-pass "pass:$STORE_PASS" --key-pass "pass:$KEY_PASS" \
+    --ks-key-alias "$KEY_ALIAS" \
     --out "$OUT" "$WORK/app.aligned.apk"
 
   echo "==> [$MODE] verifying"

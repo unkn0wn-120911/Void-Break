@@ -170,6 +170,7 @@
       this.damage = o.damage;
       this.r = o.r || 4;
       this.color = o.color || "#4ef4ff";
+      this.skinId = o.skinId || "";
       this.life = o.life || 2.4;
       this.friendly = !!o.friendly;
       this.pierce = o.pierce || 0;
@@ -310,6 +311,10 @@
       g.globalCompositeOperation = "lighter";
       g.shadowColor = this.color;
       g.shadowBlur = 14;
+      if (this.skinId && VB.ASSETS && VB.ASSETS.drawProjectile(g, this.skinId)) {
+        g.restore();
+        return;
+      }
       g.fillStyle = this.color;
       g.beginPath();
       g.ellipse(0, 0, 11, this.r * 0.72, 0, 0, TAU);
@@ -902,6 +907,48 @@
       },
       fusion: "PAINTED FOR THE CORE",
     },
+    cyberPhantom: {
+      id: "cyberPhantom",
+      name: "CYBER PHANTOM",
+      role: "STEALTH OPERATOR",
+      emblem: "ring",
+      accent: "#20dfff",
+      body: "#09111d",
+      trim: "#20dfff",
+      blurb: "A silent cybernetic infiltrator with a phase-step and overclocked focus.",
+      intro: "Ghost protocol engaged. Let's disappear before the station notices.",
+      hp: 92,
+      shield: 58,
+      speed: 250,
+      r: 14,
+      shieldRegen: 18,
+      shieldDelay: 3.1,
+      dashCd: 0.9,
+      dashTime: 0.16,
+      dashSpeed: 900,
+      dashInvuln: 0.34,
+      hitInvuln: 0.58,
+      gun: WEAPONS.plasmaDriver,
+      skill: {
+        name: "GHOST STEP",
+        key: "Q",
+        type: "phase",
+        cd: 9.5,
+        reach: 270,
+        nova: { r: 112, dmg: 27, knock: 150 },
+      },
+      ult: {
+        name: "PHANTOM OVERDRIVE",
+        key: "R",
+        type: "surge",
+        dur: 5.2,
+        rate: 0.58,
+        move: 1.28,
+        dashCut: 0.5,
+        heal: 10,
+      },
+      fusion: "SPECTRAL BREACH",
+    },
   };
 
   VB.CHARACTERS = CHARACTERS;
@@ -914,6 +961,7 @@
     "orbit",
     "volt",
     "harlow",
+    "cyberPhantom",
   ];
 
   class Player {
@@ -967,10 +1015,15 @@
       this.invuln = 0;
       this.hitFlash = 0;
       this.weaponLevel = 1;
+      this.weaponSkinId = "";
       this.keycards = { cyan: false, gold: false };
       this.dead = false;
       this.moving = false;
+      this.movementScale = 0;
       this.walkPhase = 0;
+      this.animationState = "idle";
+      this.animationTime = 0;
+      this.firingTimer = 0;
       this.ghosts = [];
       this.stepTimer = 0;
     }
@@ -980,6 +1033,7 @@
       const input = game.input;
 
       this.fireCooldown = Math.max(0, this.fireCooldown - dt);
+      this.firingTimer = Math.max(0, this.firingTimer - dt);
       this.dashCooldown = Math.max(0, this.dashCooldown - dt);
       this.skillCd = Math.max(0, this.skillCd - dt);
       this.invuln = Math.max(0, this.invuln - dt);
@@ -1020,6 +1074,7 @@
         my /= mag;
       }
       const speedScale = Math.min(1, mag);
+      this.movementScale = speedScale;
       this.moving = mag > 0;
       if (this.moving) this.walkPhase += dt * 11;
 
@@ -1102,6 +1157,7 @@
           this.burstTimer = (gun.burstGap || 0.07) * this.surgeRate;
         }
       }
+      this.updateAnimation(dt);
     }
 
     shoot(game) {
@@ -1110,7 +1166,9 @@
       const dmg = Math.round(gun.dmg * (mk2 ? 1.45 : 1));
       const pellets = gun.pellets + (mk2 && gun.pellets > 1 ? 2 : 0);
       const spread = gun.spread * (mk2 ? 1.18 : 1);
-      const color = mk2 ? "#a8ffff" : gun.color;
+      const skin = VB.ASSETS && VB.ASSETS.weapon(this.weaponSkinId);
+      const color = skin ? skin.color : mk2 ? "#a8ffff" : gun.color;
+      this.firingTimer = 0.14;
 
       let spawnOff = 36;
       const consider = (x, y) => {
@@ -1142,6 +1200,7 @@
             r: mk2 ? gun.r + 1 : gun.r,
             color,
             friendly: true,
+            skinId: this.weaponSkinId,
             life: gun.life,
             pierce: gun.pierce || 0,
             blast: gun.blast ? Math.round(gun.blast * (mk2 ? 1.22 : 1)) : 0,
@@ -1183,6 +1242,23 @@
         game.onPlayerDeath("Suit integrity lost aboard Nova-9.");
       }
       return true;
+    }
+
+    updateAnimation(dt) {
+      let next = "idle";
+      if (this.dead) next = "death";
+      else if (this.dashTime > 0) next = "dash";
+      else if (this.hitFlash > 0) next = "damage";
+      else if (this.firingTimer > 0) next = "shoot";
+      else if (this.fireCooldown > 0) next = "reload";
+      else if (this.moving) next = this.movementScale >= 0.7 ? "run" : "walk";
+
+      if (next !== this.animationState) {
+        this.animationState = next;
+        this.animationTime = 0;
+      } else {
+        this.animationTime += dt;
+      }
     }
 
     heal(n, game) {
@@ -1262,6 +1338,16 @@
       g.rotate(this.angle);
 
       // legs
+      if (
+        this.charId === "cyberPhantom" &&
+        VB.ASSETS &&
+        VB.ASSETS.drawPlayer(g, this, this.animationTime)
+      ) {
+        this.drawHeldWeapon(g, game);
+        g.restore();
+        return;
+      }
+
       const swing = this.moving ? Math.sin(this.walkPhase) * 4 : 0;
       g.fillStyle = this.bodyColor;
       g.strokeStyle = this.trimColor;
@@ -1394,6 +1480,24 @@
       g.arc(6, 0, 5.2, -0.85, 0.85);
       g.stroke();
 
+      this.drawHeldWeapon(g, game);
+      g.restore();
+    }
+
+    drawHeldWeapon(g, game) {
+      if (this.weaponSkinId && VB.ASSETS) {
+        g.save();
+        g.translate(11, -8);
+        const drawn = VB.ASSETS.drawWeapon(
+          g,
+          this.weaponSkinId,
+          this.firingTimer > 0,
+          this.animationTime
+        );
+        g.restore();
+        if (drawn) return;
+      }
+
       // weapon
       g.fillStyle = this.bodyColor;
       g.strokeStyle = this.trimColor;
@@ -1401,7 +1505,8 @@
       VB.roundRect(g, 12, -3.5, 25, 7, 2.5);
       g.fill();
       g.stroke();
-      const tip = this.weaponLevel > 1 ? "#ffcf5c" : this.gun.color;
+      const skin = VB.ASSETS && VB.ASSETS.weapon(this.weaponSkinId);
+      const tip = skin ? skin.color : this.weaponLevel > 1 ? "#ffcf5c" : this.gun.color;
       g.fillStyle = tip;
       g.shadowColor = tip;
       g.shadowBlur = 10;
@@ -1411,8 +1516,6 @@
         g.fillStyle = "#ffcf5c";
         g.fillRect(19, -1.2, 7, 2.4);
       }
-
-      g.restore();
     }
   }
 

@@ -26,10 +26,10 @@ echo "==> writing deploy/ for v$VERSION"
 # The folder itself can be held open by Explorer or AV on Windows, so only its
 # contents are replaced.
 mkdir -p "$OUT"
-rm -rf "$OUT/css" "$OUT/js" "$OUT/download"
+rm -rf "$OUT/css" "$OUT/js" "$OUT/assets" "$OUT/download"
 mkdir -p "$OUT/download"
 cp "$ROOT/index.html" "$ROOT/version.json" "$ROOT/vercel.json" "$OUT/"
-cp -r "$ROOT/css" "$ROOT/js" "$OUT/"
+cp -r "$ROOT/css" "$ROOT/js" "$ROOT/assets" "$OUT/"
 
 # The page always offers download/VOIDBREAK-nova9.apk first, so that name must
 # resolve; the offline build covers it until the live build exists.

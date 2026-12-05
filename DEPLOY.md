@@ -43,11 +43,12 @@ Two files land in the project root:
 the title screen) and `download/VOIDBREAK-nova9-offline.apk`. Until the live
 build exists, the offline one covers the main button so it never 404s.
 
-Requirements already met on this machine: Android SDK build-tools 35.0.0,
-platform `android-35`, JDK 17. Both APKs are signed with
-`android/build/voidbreak-debug.keystore` (password `voidbreak`), so keep that
-file — same key means a new build upgrades the installed app instead of
-conflicting with it. Install by sideloading, or with a device attached:
+Requirements: Android SDK build-tools 35.0.0, platform `android-35`, and JDK
+17. The local script creates a debug keystore and a private password file under
+the ignored `android/build/` directory. Keep both files to sign later builds
+with the same key; do not commit them. For an existing keystore without its
+password file, set `ANDROID_DEBUG_KEYSTORE_PASSWORD`. Install by sideloading,
+or with a device attached:
 
 ```bash
 adb install -r VOIDBREAK-live.apk
@@ -57,11 +58,15 @@ Android asks to allow "unknown apps" for the browser that downloaded it. The
 package name is `com.voidbreak.nova9`; both variants share it, so installing one
 replaces the other.
 
+For automated builds, see `README.md` and
+`.github/workflows/build-apk.yml`. GitHub Actions uploads the debug APK and can
+optionally sign a release APK from repository secrets.
+
 ## 3. Shipping an update
 
 1. Edit the game, then bump `VB.VERSION` in `js/utils.js` and `version` in
    `version.json` (they must match).
-2. Bump `VERSION_CODE=3 ./build-apk.sh ...` whenever the APKs themselves change,
+2. Bump `VERSION_CODE=4 ./build-apk.sh ...` whenever the APKs themselves change,
    so Android treats it as an upgrade.
 3. `./build-deploy.sh --url <your url>` → `cd deploy && vercel --prod`.
 

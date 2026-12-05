@@ -47,6 +47,7 @@ button {
   height: 100%;
   display: block;
   cursor: crosshair;
+  image-rendering: pixelated;
 }
 
 /* ---------- atmospheric overlays ---------- */
@@ -694,6 +695,95 @@ kbd {
   color: #8fb2c6;
 }
 
+.char-card .card-sprite {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 2px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 9px rgba(32, 223, 255, 0.34));
+}
+
+.weapon-select {
+  margin-top: 12px;
+}
+
+.weapon-select-heading {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 2px 7px;
+  font: 8px var(--mono);
+  letter-spacing: 0.18em;
+  color: #65829a;
+}
+
+.weapon-select-heading span:last-child {
+  color: #4a7185;
+}
+
+.weapon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.weapon-card {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 8px;
+  color: var(--ink);
+  text-align: left;
+  background: rgba(6, 17, 28, 0.82);
+  border: 1px solid rgba(110, 180, 210, 0.16);
+  cursor: pointer;
+}
+
+.weapon-card img {
+  width: 54px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.weapon-card.sel {
+  border-color: var(--rarity);
+  box-shadow: 0 0 12px rgba(78, 244, 255, 0.12);
+}
+
+.weapon-card .weapon-swatch {
+  display: block;
+  width: 44px;
+  height: 12px;
+  margin: 6px auto;
+  background: linear-gradient(90deg, #182d3a, #7691a2, #c9e6ef, #7691a2);
+  clip-path: polygon(0 25%, 76% 25%, 100% 42%, 100% 58%, 76% 75%, 0 75%);
+}
+
+.weapon-card strong,
+.weapon-card em {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weapon-card strong {
+  font: 700 9px var(--mono);
+  color: var(--ink);
+}
+
+.weapon-card em {
+  margin-top: 4px;
+  font: normal 7px var(--mono);
+  letter-spacing: 0.13em;
+  color: var(--rarity);
+  text-transform: uppercase;
+}
+
 .select-detail {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -811,6 +901,10 @@ kbd {
   }
 
   .char-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .weapon-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
