@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "updated": "2026-12-05",
-  "notes": "Adds the Cyber Phantom operator, eight pixel-art animation states, four selectable cosmetic weapon finishes, and Android APK automation."
+  "notes": "Improves Cyber Phantom visibility, touch controls, and Android app update notifications."
 }

@@ -1,6 +1,9 @@
 package com.voidbreak.nova9;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.ViewGroup;
@@ -16,6 +19,7 @@ import android.webkit.WebViewClient;
 
 public class GameActivity extends Activity {
     private static final String LOCAL_URL = "file:///android_asset/www/index.html";
+    private static final String UPDATE_URL = "https://unkn0wn-120911.github.io/Void-Break/";
 
     private WebView web;
 
@@ -114,6 +118,20 @@ public class GameActivity extends Activity {
                 @Override
                 public void run() {
                     finishAndRemoveTask();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openUpdatePage() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(UPDATE_URL)));
+                    } catch (ActivityNotFoundException error) {
+                        web.loadUrl(UPDATE_URL);
+                    }
                 }
             });
         }

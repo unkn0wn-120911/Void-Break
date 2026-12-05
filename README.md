@@ -131,6 +131,10 @@ deployment updates its direct `download/latest.apk` link and build metadata.
 The Android guide, desktop keyboard controls, game link, and project contact
 links are included on the site.
 
+Android app upgrades use a higher `versionCode` and the same release signing
+key. Install this update once from the site; subsequent bundled/offline builds
+can notify you when a newer APK is available and open the download page.
+
 GitHub Pages is enabled for this repository with **GitHub Actions** as its
 deployment source. For a fork, open **Settings → Pages**, choose **GitHub
 Actions**, and save. Each subsequent successful APK workflow run deploys the

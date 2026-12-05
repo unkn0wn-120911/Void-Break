@@ -66,7 +66,7 @@ optionally sign a release APK from repository secrets.
 
 1. Edit the game, then bump `VB.VERSION` in `js/utils.js` and `version` in
    `version.json` (they must match).
-2. Bump `VERSION_CODE=4 ./build-apk.sh ...` whenever the APKs themselves change,
+2. Bump `VERSION_CODE=5 ./build-apk.sh ...` whenever the APKs themselves change,
    so Android treats it as an upgrade.
 3. `./build-deploy.sh --url <your url>` → `cd deploy && vercel --prod`.
 

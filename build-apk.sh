@@ -5,7 +5,7 @@
 #   ./build-apk.sh live   --url https://x     loads the site, falls back to bundled assets
 #   ./build-apk.sh both   --url https://x     both of the above
 #
-# Optional: VERSION_CODE=4 ./build-apk.sh ...   (bump so an installed app can be upgraded)
+# Optional: VERSION_CODE=5 ./build-apk.sh ...   (bump so an installed app can be upgraded)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -27,7 +27,7 @@ BT="$SDK/build-tools/$BT_VERSION"
 PLATFORM="$SDK/platforms/$PLATFORM_VERSION/android.jar"
 MIN_API=26
 TARGET_API="${PLATFORM_VERSION#android-}"
-VERSION_CODE="${VERSION_CODE:-3}"
+VERSION_CODE="${VERSION_CODE:-4}"
 
 exe() { local n="$1"; shift; [ -x "$BT/$n.exe" ] && "$BT/$n.exe" "$@" || "$BT/$n" "$@"; }
 bat() {
@@ -111,7 +111,7 @@ build_one() {
   cp -r "$ROOT/assets" "$A/assets/www/"
 
   # The engine reads window.VB_BUILD to know it is inside an app package.
-  printf 'window.VB_BUILD = { mode: "%s", site: "%s" };\n' "$MODE" "$SITE" \
+  printf 'window.VB_BUILD = { mode: "%s", site: "%s", updateSite: "https://unkn0wn-120911.github.io/Void-Break/" };\n' "$MODE" "$SITE" \
     > "$A/assets/www/build-config.js"
   sed -i 's#<script src="js/utils.js"></script>#<script src="build-config.js"></script>\n  <script src="js/utils.js"></script>#' \
     "$A/assets/www/index.html"

@@ -140,6 +140,10 @@
       t.fire = false;
     }
 
+    haptic(duration) {
+      if (navigator.vibrate) navigator.vibrate(duration || 12);
+    }
+
     inCircle(x, y, c, pad) {
       const r = (this.geo.br || 30) + (pad || 0);
       return (x - c.x) * (x - c.x) + (y - c.y) * (y - c.y) <= r * r;
@@ -154,26 +158,31 @@
 
       if (this.inCircle(x, y, geo.pause, 8)) {
         this.pointers.set(e.pointerId, { role: "ui" });
+        this.haptic(14);
         g.pause();
         return;
       }
       if (this.inCircle(x, y, geo.dash, 6)) {
         this.pointers.set(e.pointerId, { role: "ui" });
+        this.haptic(18);
         g.input.pressed.add("ShiftLeft");
         return;
       }
       if (this.inCircle(x, y, geo.ult, 8)) {
         this.pointers.set(e.pointerId, { role: "ui" });
+        this.haptic(24);
         this.ultPress = true;
         return;
       }
       if (this.inCircle(x, y, geo.skill, 8)) {
         this.pointers.set(e.pointerId, { role: "ui" });
+        this.haptic(16);
         this.skillPress = true;
         return;
       }
       if (g.prompt && this.inCircle(x, y, geo.act, 6)) {
         this.pointers.set(e.pointerId, { role: "ui" });
+        this.haptic(12);
         g.input.pressed.add("KeyE");
         return;
       }
@@ -332,21 +341,32 @@
       const oy = stick ? stick.oy : home.y;
       const live = !!stick;
       ctx.save();
-      ctx.globalAlpha = live ? 0.95 : 0.3;
+      ctx.globalAlpha = live ? 0.98 : 0.56;
 
       ctx.strokeStyle = color;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = live ? 2 : 1.8;
       ctx.beginPath();
       ctx.arc(ox, oy, r, 0, TAU);
       ctx.stroke();
 
-      ctx.globalAlpha = live ? 0.16 : 0.05;
+      ctx.globalAlpha = live ? 0.2 : 0.09;
       ctx.fillStyle = color;
       ctx.beginPath();
       ctx.arc(ox, oy, r, 0, TAU);
       ctx.fill();
 
       this.drawDial(ctx, ox, oy, r, color, live);
+
+      ctx.globalAlpha = live ? 0.55 : 0.38;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(ox, oy, r * 0.23, 0, TAU);
+      ctx.moveTo(ox - r * 0.13, oy);
+      ctx.lineTo(ox + r * 0.13, oy);
+      ctx.moveTo(ox, oy - r * 0.13);
+      ctx.lineTo(ox, oy + r * 0.13);
+      ctx.stroke();
 
       if (live) {
         const vx = stick.x - ox;
@@ -391,7 +411,7 @@
       }
 
       if (!live) {
-        ctx.globalAlpha = 0.42;
+        ctx.globalAlpha = 0.78;
         ctx.font = '700 8px "Consolas",monospace';
         ctx.textAlign = "center";
         ctx.fillStyle = color;
@@ -446,21 +466,45 @@
     drawButton(ctx, c, label, dim, color) {
       const r = this.geo.br;
       const tone = color || "#9dfaff";
+      const pulse = 0.75 + Math.sin(this.game.time * 4) * 0.12;
       ctx.save();
-      ctx.globalAlpha = dim ? 0.3 : 0.92;
-      ctx.fillStyle = "rgba(3,12,20,0.72)";
+      ctx.globalAlpha = dim ? 0.42 : 0.96;
+      ctx.shadowColor = tone;
+      ctx.shadowBlur = dim ? 0 : 7 * pulse;
+      ctx.fillStyle = "rgba(3,12,20,0.9)";
       ctx.beginPath();
       ctx.arc(c.x, c.y, r, 0, TAU);
       ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = dim ? 0.4 : 0.85;
       ctx.strokeStyle = tone;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(c.x, c.y, r, 0, TAU);
       ctx.stroke();
+      ctx.globalAlpha = dim ? 0.3 : 0.7;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r - 5, -Math.PI * 0.82, -Math.PI * 0.18);
+      ctx.stroke();
       ctx.fillStyle = tone;
       ctx.font = '700 9px "Consolas",monospace';
       ctx.textAlign = "center";
-      ctx.fillText(label, c.x, c.y + 3.5);
+      if (label === "DASH") {
+        ctx.beginPath();
+        ctx.moveTo(c.x + 2, c.y - 13);
+        ctx.lineTo(c.x - 6, c.y - 1);
+        ctx.lineTo(c.x - 1, c.y - 1);
+        ctx.lineTo(c.x - 3, c.y + 8);
+        ctx.lineTo(c.x + 7, c.y - 5);
+        ctx.lineTo(c.x + 2, c.y - 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = '700 7px "Consolas",monospace';
+        ctx.fillText(label, c.x, c.y + r * 0.62);
+      } else {
+        ctx.fillText(label, c.x, c.y + 3.5);
+      }
       ctx.restore();
     }
 
@@ -469,8 +513,9 @@
     drawAbility(ctx, c, def, key, frac, color) {
       const r = this.geo.br;
       const ready = frac >= 1;
+      const pulse = ready ? 0.8 + Math.sin(this.game.time * 5) * 0.2 : 1;
       ctx.save();
-      ctx.globalAlpha = ready ? 0.96 : 0.7;
+      ctx.globalAlpha = ready ? 0.98 : 0.78;
       ctx.fillStyle = "rgba(3,12,20,0.74)";
       ctx.beginPath();
       ctx.arc(c.x, c.y, r, 0, TAU);
@@ -485,12 +530,18 @@
       ctx.strokeStyle = ready ? color : "rgba(150,200,220,0.7)";
       if (ready) {
         ctx.shadowColor = color;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 14 * pulse;
       }
       ctx.beginPath();
       ctx.arc(c.x, c.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * VB.clamp(frac, 0, 1));
       ctx.stroke();
       ctx.shadowBlur = 0;
+      ctx.globalAlpha = ready ? pulse : 0.65;
+      ctx.strokeStyle = ready ? color : "rgba(150,200,220,0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r - 5, -Math.PI * 0.8, -Math.PI * 0.2);
+      ctx.stroke();
 
       const tone = ready ? color : "#7695a6";
       if (VB.abilityGlyph) {

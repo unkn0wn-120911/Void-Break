@@ -1338,6 +1338,19 @@
       g.rotate(this.angle);
 
       // legs
+      if (this.charId === "cyberPhantom") {
+        g.save();
+        g.globalAlpha = 0.62;
+        g.strokeStyle = this.accent;
+        g.lineWidth = 1.4;
+        g.setLineDash([3, 5]);
+        g.beginPath();
+        g.arc(0, 0, 24, 0, TAU);
+        g.stroke();
+        g.setLineDash([]);
+        g.restore();
+      }
+
       if (
         this.charId === "cyberPhantom" &&
         VB.ASSETS &&

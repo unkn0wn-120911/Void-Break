@@ -37,8 +37,10 @@ for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
 
 const metadataPath = path.join(SITE, "download", "latest.json");
 const metadata = JSON.parse(fs.readFileSync(metadataPath, "utf8"));
+const remoteVersion = JSON.parse(fs.readFileSync(path.join(SITE, "version.json"), "utf8"));
 assert.ok(metadata.version, "download metadata includes a game version");
 assert.ok(metadata.file === "download/latest.apk", "metadata uses the stable APK path");
+assert.equal(remoteVersion.version, metadata.version, "update check and APK metadata use the same version");
 
 if (metadata.available) {
   const apk = fs.readFileSync(path.join(SITE, metadata.file));

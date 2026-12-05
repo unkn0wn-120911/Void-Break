@@ -14,6 +14,7 @@ fs.rmSync(OUTPUT, { recursive: true, force: true });
 fs.mkdirSync(DOWNLOADS, { recursive: true });
 fs.cpSync(path.join(ROOT, "website"), OUTPUT, { recursive: true });
 fs.cpSync(path.join(ROOT, "assets"), path.join(OUTPUT, "assets"), { recursive: true });
+fs.copyFileSync(path.join(ROOT, "version.json"), path.join(OUTPUT, "version.json"));
 
 const requestedFile = process.env.APK_FILE;
 const candidates = requestedFile

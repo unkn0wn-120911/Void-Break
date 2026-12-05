@@ -81,7 +81,7 @@
       }
       const frame = Math.min(spec.frames - 1, Math.floor(time * spec.fps) % spec.frames);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(image, frame * 64, spec.row * 64, 64, 64, -32, -32, 64, 64);
+      ctx.drawImage(image, frame * 64, spec.row * 64, 64, 64, -40, -40, 80, 80);
       return true;
     },
     weapon(id) {

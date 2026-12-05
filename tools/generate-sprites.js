@@ -8,11 +8,11 @@ const zlib = require("node:zlib");
 const ROOT = path.resolve(__dirname, "..");
 const PIXEL = {
   outline: "#050912",
-  shade: "#09111d",
-  armor: "#111e2c",
-  plate: "#1d3043",
-  light: "#35536a",
-  cyan: "#20dfff",
+  shade: "#101a28",
+  armor: "#263d52",
+  plate: "#3b5870",
+  light: "#66869d",
+  cyan: "#35e7ff",
   cyanLight: "#b9fbff",
   white: "#ecfdff",
   red: "#ff566b",

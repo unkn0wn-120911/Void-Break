@@ -219,6 +219,7 @@
     siteRoot() {
       const cfg = window.VB_BUILD;
       if (cfg && cfg.site) return String(cfg.site).replace(/\/+$/, "") + "/";
+      if (cfg && cfg.updateSite) return String(cfg.updateSite).replace(/\/+$/, "") + "/";
       if (location.protocol === "file:") return "";
       return location.href.replace(/[^/]*(\?.*)?$/, "");
     }
@@ -274,6 +275,10 @@
     reloadToLatest() {
       const cfg = window.VB_BUILD;
       const root = this.siteRoot();
+      if (cfg && cfg.mode === "offline" && window.AndroidBridge) {
+        window.AndroidBridge.openUpdatePage();
+        return;
+      }
       if (cfg && cfg.mode === "offline" && root) {
         location.href = root + "?v=" + Date.now();
       } else {
@@ -299,14 +304,18 @@
             chip.appendChild(dot);
             chip.appendChild(
               document.createTextNode(
-                (window.VB_BUILD ? "NEW BUILD AVAILABLE — PLAY LATEST" : "NEW BUILD DEPLOYED — RELOAD TO PATCH") +
+                (window.VB_BUILD && window.VB_BUILD.mode === "offline"
+                  ? "APP UPDATE READY — OPEN DOWNLOAD PAGE"
+                  : window.VB_BUILD
+                    ? "NEW BUILD AVAILABLE — PLAY LATEST"
+                    : "NEW BUILD DEPLOYED — RELOAD TO PATCH") +
                   " v" +
                   d.version
               )
             );
             chip.title = d.notes || "Patch available";
           })
-          .catch(() => {});
+          .catch((error) => console.warn("VOIDBREAK update check failed:", error));
       };
       check();
       setInterval(check, 60000);
@@ -452,7 +461,7 @@
         const id = localStorage.getItem("vb-char");
         if (id && VB.CHARACTERS[id]) return id;
       } catch (e) {}
-      return "rook";
+      return "cyberPhantom";
     }
 
     savedWeaponSkin() {

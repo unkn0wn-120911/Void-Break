@@ -175,6 +175,7 @@ for (const [state, spec] of animationStates) {
   assert.ok(VB.ASSETS.drawPlayer(drawContext, { animationState: state }, frame / spec.fps));
   assert.equal(drawCalls[0][1], frame * 64);
   assert.equal(drawCalls[0][2], spec.row * 64);
+  assert.deepEqual(drawCalls[0].slice(5), [-40, -40, 80, 80]);
   assert.equal(drawContext.imageSmoothingEnabled, false);
 }
 
