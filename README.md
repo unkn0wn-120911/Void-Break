@@ -131,9 +131,10 @@ deployment updates its direct `download/latest.apk` link and build metadata.
 The Android guide, desktop keyboard controls, game link, and project contact
 links are included on the site.
 
-To enable Pages the first time, open **Settings → Pages**, choose **GitHub
-Actions** as the build and deployment source, and save. Subsequent successful
-APK workflow runs deploy the site automatically.
+GitHub Pages is enabled for this repository with **GitHub Actions** as its
+deployment source. For a fork, open **Settings → Pages**, choose **GitHub
+Actions**, and save. Each subsequent successful APK workflow run deploys the
+site automatically.
 
 ### Optional production signing
 
